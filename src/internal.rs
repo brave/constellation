@@ -7,7 +7,8 @@ use sta_rs::{
   Message, MessageGenerator, Share, SingleMeasurement,
 };
 
-use rand::{rngs::OsRng, RngCore};
+use rand::rand_core::UnwrapErr;
+use rand::{rngs::SysRng, Rng};
 
 use crate::consts::*;
 use crate::util::{deserialize, serialize};
@@ -498,7 +499,7 @@ pub fn sample_layer_enc_keys(num_layers: usize) -> Vec<Vec<u8>> {
   let mut keys = Vec::with_capacity(num_keys);
   for _ in 0..num_keys {
     let mut enc_key = vec![0u8; LAYER_ENC_KEY_LEN];
-    OsRng.fill_bytes(&mut enc_key);
+    UnwrapErr(SysRng).fill_bytes(&mut enc_key);
     keys.push(enc_key);
   }
   keys
