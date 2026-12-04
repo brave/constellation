@@ -255,6 +255,7 @@ pub enum Error {
   MessageParse,
   ProofMissing,
   MissingVerificationParams,
+  NoMoreLayers,
 }
 
 impl std::error::Error for Error {}
@@ -271,7 +272,8 @@ impl std::fmt::Display for Error {
       Self::MessageGeneration(err_string) => write!(f, "An error when attempting to generate the message: {err_string}."),
       Self::MessageParse => write!(f, "An error when attempting to parse the message."),
       Self::ProofMissing => write!(f, "Proof missing for randomness point."),
-      Self::MissingVerificationParams => write!(f, "Verification key or proofs missing, must supply both or none.")
+      Self::MissingVerificationParams => write!(f, "Verification key or proofs missing, must supply both or none."),
+      Self::NoMoreLayers => write!(f, "No more layers to decrypt.")
     }
   }
 }

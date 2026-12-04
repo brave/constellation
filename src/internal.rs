@@ -163,7 +163,7 @@ impl NestedMessage {
   /// the decrypted message
   pub fn decrypt_next_layer(&mut self, key: &[u8]) -> Result<(), Error> {
     if self.encrypted_layers.is_empty() {
-      panic!("No more layers to decrypt");
+      return Err(Error::NoMoreLayers);
     }
     let decrypted =
       self.encrypted_layers[0].decrypt(key, NESTED_STAR_ENCRYPTION_LABEL);
@@ -671,6 +671,29 @@ mod tests {
     assert_eq!(
       nmsg,
       Err(Error::NumMeasurementLayers(mgs.len(), rand.len()))
+    );
+  }
+
+  #[test]
+  fn decrypt_next_layer_without_layers_returns_error() {
+    let threshold = 1;
+    let epoch = 0u8;
+    let (_, mgs, keys) =
+      sample_client_measurement(&[1u8, 2u8, 3u8], threshold, epoch);
+    let rand = sample_randomness(&mgs);
+    let mut nested_message =
+      NestedMessage::new(&mgs, &rand, &keys, &[], epoch).unwrap();
+
+    // decrypt every available layer
+    for i in 0..mgs.len() - 1 {
+      nested_message.decrypt_next_layer(&keys[i]).unwrap();
+    }
+    assert!(nested_message.encrypted_layers.is_empty());
+
+    // decrypting again should return an error instead of panicking
+    assert_eq!(
+      nested_message.decrypt_next_layer(&keys[0]),
+      Err(Error::NoMoreLayers)
     );
   }
 
